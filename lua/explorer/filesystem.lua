@@ -8,7 +8,7 @@ local function scanFs(current_path, show_hidden)
 		return 
 	end
 
-	local parent_dir = vim.fs.dirname(current_path)
+	-- local parent_dir = vim.fs.dirname(current_path)
 	local entries = {}
 	while true do
 		local name, type = vim.uv.fs_scandir_next(handle)
@@ -28,10 +28,6 @@ local function scanFs(current_path, show_hidden)
 end
 
 local function sortFs(entries)
-	if not entries then
-		return 
-	end
-
 	table.sort(entries, 
 		function(a, b)
 			local a_name, b_name = string.lower(a.name), string.lower(b.name)
@@ -46,6 +42,10 @@ end
 
 function M.list_filesystem(current_path, show_hidden)
 	local entries = scanFs(current_path, show_hidden)
+
+	if not entries then
+		return  nil
+	end
 
 	sortFs(entries)
 	table.insert(entries, 1, { name=current_path, type="directory" })
