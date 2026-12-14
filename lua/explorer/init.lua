@@ -20,15 +20,3 @@ nav.setup_keymaps(buf, win, prev_win)
 nav.entries = fs.list_filesystem(nav.current_path, nav.show_hidden)
 
 ui.render(buf, nav.entries)
-
-
-
-
-
--- local prev_win = vim.api.nvim_get_current_win()
--- print(nav.current_path)
--- print(nav.parent_path(nav.current_path))
--- local path = nav.get_history()
--- for i, dir in ipairs(path) do
--- 	print(i, dir)
--- end

@@ -12,7 +12,7 @@ M.history = {}
 
 
 
-local function go_to_parent()
+local function go_to_parent(buf)
 	local parent_path = vim.fs.dirname(M.current_path)
 
 	M.history[#M.history] = nil
@@ -25,9 +25,9 @@ local function go_to_parent()
 end
 
 
-local function open_entry(win, prev_win)
+local function open_entry(buf, win, prev_win)
+	print(#M.entries)
 	local row = vim.api.nvim_win_get_cursor(win)[1]
-	print(row)
 
 	local entry = M.entries[row]
 	if not entry then
@@ -35,7 +35,8 @@ local function open_entry(win, prev_win)
 	end
 
 	if M.current_path == entry.name then
-		go_to_parent(M.current_path)
+		go_to_parent(buf)
+		print(#M.entries)
 		return 
 	end
 
@@ -61,16 +62,24 @@ local function open_entry(win, prev_win)
 		}, {})
 
 	end
+	print(#M.entries)
 end
+
 
 local function refresh()
 end
 
-local function toggle_hidden()
+
+local function toggle_hidden(buf)
+	M.show_hidden = not M.show_hidden
+	M.entries = fs.list_filesystem(M.current_path, M.show_hidden)
+	ui.render(buf, M.entries)
 end
+
 
 local function close_explorer()
 end
+
 
 function M.setup_keymaps(buf, win, prev_win)
 	local function map(lhs, func)
@@ -78,23 +87,26 @@ function M.setup_keymaps(buf, win, prev_win)
 	end
 
 	map("<CR>", function()
-		open_entry(win, prev_win)
+		open_entry(buf, win, prev_win)
 	end)
-	map("<BS>", go_to_parent)
-	map("R", refresh)
-	map(".", toggle_hidden)
-	map("q", close_explorer)
+
+	map("<BS>", function()
+		go_to_parent(buf)
+	end)
+
+	map("R", function()
+		refresh(buf)
+	end)
+
+	map(".", function()
+		toggle_hidden(buf)
+	end)
+
+	map("q", function() 
+		close_explorer(buf, win)
+	end)
 end
 
-
-function M.toggle_hidden()
-	M.show_hidden = not M.show_hidden
-	return M.show_hidden
-end
-
-function M.parent_path()
-	return vim.fs.dirname(M.current_path)
-end
 
 function M.get_history()
 	local res = vim.split(M.current_path, "/")
