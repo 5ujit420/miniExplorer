@@ -1,22 +1,19 @@
-vim.opt.rtp:prepend(
-	vim.fn.expand("~/Projects/lua/sexplorer")
-)
+local M = {}
 
-package.loaded["explorer.filesystem"] = nil
-package.loaded["explorer.ui"] = nil
-package.loaded["explorer.navigation"] = nil
-
-local fs = require("explorer.filesystem")
 local ui = require("explorer.ui")
 local nav = require("explorer.navigation")
 
-local prev_win = vim.api.nvim_get_current_win()	-- should always be executed before ui.create_buffer and ui.open_window
+function M.open()
+	local prev_win = vim.api.nvim_get_current_win()	
 
-local buf = ui.create_buffer()
-local win = ui.open_window(buf)
+	local buf = ui.create_buffer()
+	local win = ui.open_window(buf)
 
-nav.setup_keymaps(buf, win, prev_win)
+	ui.setup_highlights()
 
-nav.entries = fs.list_filesystem(nav.current_path, nav.show_hidden)
+	nav.init()
+	nav.setup_keymaps(buf, win, prev_win)
+	nav.refresh(buf, win)
+end
 
-ui.render(buf, nav.entries)
+return M

@@ -2,33 +2,47 @@ local fs = require("explorer.filesystem")
 local ui = require("explorer.ui")
 
 
+
 local M = {}
 
-M.show_hidden = false
-M.current_path = vim.fn.getcwd()
-M.entries = {}
-M.history = {}
+function M.init()
+	M.show_hidden = M.show_hidden or false
+	M.current_path = M.current_path or vim.fn.getcwd()
+	M.entries = M.entries or {}
+	M.history = M.history or {}
+end
 
 
 local function refresh(buf, win, entry_name)
-	local row = vim.api.nvim_win_get_cursor(win)[1]
+	local old_row = ui.get_cursor_row(win)
 
-	local name = entry_name or (M.entries[row] and M.entries[row].name or nil)
+	local name = entry_name or (M.entries[old_row] and M.entries[old_row].name or nil)
 
-	M.entries = fs.list_filesystem(M.current_path, M.show_hidden)
-	ui.render(buf, M.entries)
+	local entries = fs.list_filesystem(M.current_path, M.show_hidden)
+
+	if not entries then
+		return 
+	end
+
+	local target_row = nil
 
 	if name then
-		row = #M.entries
-		while row>1 do
-			if M.entries[row].name == name then
+		local row = #entries
+		while row>1 do 
+			if entries[row].name == name then
+				target_row = row
 				break
 			end
 			row = row-1
 		end
 	end
 
-	vim.api.nvim_win_set_cursor(win, { row, 0 })
+	target_row = target_row or 1
+	
+	M.entries = entries
+
+	ui.render(buf, M.entries)
+	ui.set_cursor_row(win, target_row)
 end
 
 
@@ -90,6 +104,10 @@ local function close_explorer(win, prev_win)
 end
 
 
+function M.refresh(buf, win)
+	refresh(buf, win, nil)
+end
+
 function M.setup_keymaps(buf, win, prev_win)
 	local function map(lhs, func)
 		vim.keymap.set("n", lhs, func, { buffer = buf })
@@ -117,7 +135,7 @@ function M.setup_keymaps(buf, win, prev_win)
 end
 
 
-function M.get_history()
+function M.get_path_components()
 	local res = vim.split(M.current_path, "/")
 	res[1]="/"
 	return res

@@ -1,13 +1,10 @@
 local M = {}
 
-local NAME = "explorer"
-local ns = vim.api.nvim_create_namespace(NAME)
+local BUFFER_NAME = "sexplorer://explorer"
+local FILETYPE = "sexplorer"
+local ns = vim.api.nvim_create_namespace(BUFFER_NAME)
 
 local function highlight(buf, entries)
-	vim.api.nvim_set_hl(0, "ExplorerDirectory", {
-		bold = true,
-	})
-
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 	for row, entry in pairs(entries) do
 		if entry.type == "directory" then
@@ -21,20 +18,20 @@ end
 
 
 function M.create_buffer()
-	local existing = vim.fn.bufnr(NAME)
+	local existing = vim.fn.bufnr("^" .. vim.pesc(BUFFER_NAME) .. "$")
 
 	if existing ~= -1 and vim.api.nvim_buf_is_valid(existing) then
 		return existing
 	end
 
-	buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_name(buf, NAME)
+	local buf = vim.api.nvim_create_buf(false, true)
+	vim.api.nvim_buf_set_name(buf, BUFFER_NAME)
 	local bufOpts = {
 		buftype = "nofile",			-- Don't link buffer to file on disk
 		bufhidden = "wipe",         -- Deletes buffer when closed
 		swapfile = false,			-- No Swap file (tracks unsaved changes for crash)
 		modifiable = false,			-- Restricts modification
-		filetype = NAME, 			-- 
+		filetype = FILETYPE, 			-- 
 	}
 	for k,v in pairs(bufOpts) do
 		vim.api.nvim_set_option_value(k, v, { buf = buf })  -- same as vim.bo[buf][k] = v
@@ -44,14 +41,26 @@ function M.create_buffer()
 end
 
 function M.open_window(buf)
-	local enter_win = true
-	local win = vim.api.nvim_open_win(buf, enter_win, { 
+	local wins = vim.fn.win_findbuf(buf)
+
+	if #wins > 0 then
+		vim.api.nvim_set_current_win(wins[1])
+		return wins[1]
+	end
+
+	local win = vim.api.nvim_open_win(buf, true, { 
 		split = "left",
 		win = -1, 
 		width = 30,
 	})
 
 	return win
+end
+
+function M.setup_highlights()
+	vim.api.nvim_set_hl(0, "ExplorerDirectory", {
+		bold = true,
+	})
 end
 
 function M.render(buf, entries)
@@ -66,6 +75,16 @@ function M.render(buf, entries)
 
 	highlight(buf, entries)
 
+end
+
+
+function M.get_cursor_row(win)
+	return vim.api.nvim_win_get_cursor(win)[1]
+end
+
+
+function M.set_cursor_row(win, row)
+	vim.api.nvim_win_set_cursor(win, { row, 0 })
 end
 
 
