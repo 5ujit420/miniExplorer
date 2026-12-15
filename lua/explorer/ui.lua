@@ -7,7 +7,11 @@ local ns = vim.api.nvim_create_namespace(BUFFER_NAME)
 local function highlight(buf, entries)
 	vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 	for row, entry in pairs(entries) do
-		if entry.type == "directory" then
+		if entry.is_header then
+			vim.api.nvim_buf_set_extmark(buf, ns, row-1, 0, {
+				line_hl_group = "ExplorerHeader",
+			})
+		elseif entry.type == "directory" then
 			vim.api.nvim_buf_set_extmark(buf, ns, row-1, 0, {
 				line_hl_group = "ExplorerDirectory",
 			})
@@ -61,12 +65,18 @@ function M.setup_highlights()
 	vim.api.nvim_set_hl(0, "ExplorerDirectory", {
 		bold = true,
 	})
+
+	vim.api.nvim_set_hl(0, "ExplorerHeader", {
+		bold = true,
+		underline = true,
+		fg = "#00FFFF",
+	})
 end
 
 function M.render(buf, entries)
 	local lines = {}
 	for i, entry in ipairs(entries) do
-		lines[#lines+1] = entry.name
+		lines[#lines+1] = entry.display_name
 	end
 
 	vim.bo[buf].modifiable = true

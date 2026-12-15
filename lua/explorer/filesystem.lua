@@ -19,7 +19,12 @@ local function scan_filesystem(current_path, show_hidden)
 		if not show_hidden and (name:sub(1,1) == ".") then
 			-- Eat 5Star Do nothing
 		else
-			entries[#entries+1] = { name=name, type=type }
+			entries[#entries+1] = { 
+				name=name, 
+				display_name=name, 
+				type=type,
+				is_header=false,
+			}
 		end
 	end
 
@@ -47,7 +52,12 @@ function M.list_filesystem(current_path, show_hidden)
 	end
 
 	sort_entries(entries)
-	table.insert(entries, 1, { name=current_path, type="directory" })
+	table.insert(entries, 1, { 
+		name=current_path, 
+		display_name=vim.fs.basename(current_path), 
+		type="directory",
+		is_header=true,
+	})
 
 	return entries 
 end
