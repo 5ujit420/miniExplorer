@@ -10,11 +10,13 @@ function M.init()
 	M.current_path = M.current_path or vim.fn.getcwd()
 	M.entries = M.entries or {}
 	M.history = M.history or {}
+	M.row = M.row or nil
 end
 
 
 local function refresh(buf, win, entry_name)
-	local old_row = ui.get_cursor_row(win)
+	local old_row = M.row or ui.get_cursor_row(win)
+	M.row = nil
 
 	local name = entry_name or (M.entries[old_row] and M.entries[old_row].name or nil)
 
@@ -107,9 +109,59 @@ local function close_explorer(win, prev_win)
 end
 
 
+local function create_file(buf, win)
+	vim.ui.input({
+		prompt = "New file: ",
+	}, function(input)
+		if not input or input == "" then
+			return
+		end
+
+		local full_path = vim.fs.joinpath(M.current_path, input)
+
+		local success, err = fs.create_file(full_path)
+
+		if not success then 
+			vim.notify("Error: " .. tostring(err), vim.log.levels.ERROR)
+			return 
+		end
+
+		vim.notify("File created: " .. input, vim.log.levels.INFO)
+
+		refresh(buf, win, input)
+	end)
+end
+
+
+local function create_directory(buf, win)
+	vim.ui.input({
+		prompt = "New directory: ",
+	}, function(input)
+		if not input or input == "" then
+			return
+		end
+
+		local full_path = vim.fs.joinpath(M.current_path, input)
+
+		local success, err = fs.create_directory(full_path)
+
+		if not success then 
+			vim.notify("Error: " .. tostring(err), vim.log.levels.ERROR)
+			return 
+		end
+
+		vim.notify("Directory created: " .. input, vim.log.levels.INFO)
+
+		refresh(buf, win, input)
+	end)
+end
+
+
 function M.refresh(buf, win)
 	refresh(buf, win, nil)
 end
+
+
 
 function M.setup_keymaps(buf, win, prev_win)
 	local function map(lhs, func)
@@ -134,6 +186,27 @@ function M.setup_keymaps(buf, win, prev_win)
 
 	map("q", function() 
 		close_explorer(win, prev_win)
+	end)
+
+	map("a", function()
+		create_file(buf, win)
+	end)
+
+	map("A", function()
+		create_directory(buf, win)
+	end)
+
+
+
+	local function autocmd(event, func)
+		vim.api.nvim_create_autocmd(event, {
+			buffer = buf, 
+			callback = func,
+		})
+	end
+
+	autocmd("WinLeave", function()
+		M.row = ui.get_cursor_row(win)
 	end)
 end
 

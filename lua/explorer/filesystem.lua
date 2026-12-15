@@ -52,4 +52,31 @@ function M.list_filesystem(current_path, show_hidden)
 	return entries 
 end
 
+function M.create_file(path)
+	local fd, err = vim.uv.fs_open(path, "wx", 420, nil)
+	
+	if not fd then
+		return nil, err
+	end
+
+	local success, err = vim.uv.fs_close(fd)
+
+	if not success then
+		return nil, err
+	end
+
+	return true
+end
+
+
+function M.create_directory(path)
+	local success, err = vim.uv.fs_mkdir(path, 493, nil)
+	
+	if not success then
+		return nil, err
+	end
+
+	return true
+end
+
 return M

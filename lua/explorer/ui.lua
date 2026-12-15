@@ -45,7 +45,7 @@ function M.open_window(buf)
 
 	if #wins > 0 then
 		vim.api.nvim_set_current_win(wins[1])
-		return wins[1]
+		return wins[1], true
 	end
 
 	local win = vim.api.nvim_open_win(buf, true, { 
@@ -54,7 +54,7 @@ function M.open_window(buf)
 		width = 30,
 	})
 
-	return win
+	return win, false
 end
 
 function M.setup_highlights()
