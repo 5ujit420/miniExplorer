@@ -68,10 +68,19 @@ function M.create_file(path)
 	return true
 end
 
-
 function M.create_directory(path)
 	local success, err = vim.uv.fs_mkdir(path, 493, nil)
 	
+	if not success then
+		return nil, err
+	end
+
+	return true
+end
+
+function M.delete_file(path)
+	local success, err = vim.uv.fs_unlink(path)
+
 	if not success then
 		return nil, err
 	end
