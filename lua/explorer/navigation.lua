@@ -97,8 +97,11 @@ end
 
 
 local function close_explorer(win, prev_win)
-	vim.api.nvim_win_close(win, false)
-	if vim.api.nvim_win_is_valid(prev_win) then
+	if vim.api.nvim_win_is_valid(win) then
+		vim.api.nvim_win_close(win, false)
+	end
+
+	if vim.api.nvim_win_is_valid(prev_win) and prev_win ~= win then
 		vim.api.nvim_set_current_win(prev_win)
 	end
 end
