@@ -64,12 +64,14 @@ end
 function M.setup_highlights()
 	vim.api.nvim_set_hl(0, "ExplorerDirectory", {
 		bold = true,
+		fg = "#50BBFF",
 	})
 
 	vim.api.nvim_set_hl(0, "ExplorerHeader", {
 		bold = true,
 		underline = true,
 		fg = "#00FFFF",
+		italic = true,
 	})
 end
 
