@@ -44,7 +44,7 @@ local function sort_entries(entries)
 	)
 end
 
-function M.list_filesystem(current_path, show_hidden)
+function M.list_filesystem(current_path, show_hidden, path_display)
 	local entries = scan_filesystem(current_path, show_hidden)
 
 	if not entries then
@@ -53,10 +53,12 @@ function M.list_filesystem(current_path, show_hidden)
 
 	sort_entries(entries)
 	table.insert(entries, 1, { 
-		name=current_path, 
-		display_name=vim.fs.basename(current_path), 
-		type="directory",
-		is_header=true,
+		name = current_path, 
+		display_name = (path_display == "absolute"
+                        and current_path 
+                        or vim.fs.basename(current_path)), 
+		type = "directory",
+		is_header = true,
 	})
 
 	return entries 

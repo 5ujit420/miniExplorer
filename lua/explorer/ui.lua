@@ -44,7 +44,7 @@ function M.create_buffer()
 	return buf
 end
 
-function M.open_window(buf)
+function M.open_window(buf, config)
 	local wins = vim.fn.win_findbuf(buf)
 
 	if #wins > 0 then
@@ -53,9 +53,9 @@ function M.open_window(buf)
 	end
 
 	local win = vim.api.nvim_open_win(buf, true, { 
-		split = "left",
+		split = config.position or "left",
 		win = -1, 
-		width = 30,
+		width = config.width or 30,
 	})
 
 	return win, false

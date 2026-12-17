@@ -5,7 +5,8 @@ local ui = require("explorer.ui")
 
 local M = {}
 
-function M.init()
+function M.init(config)
+    M.config = config
 	M.show_hidden = M.show_hidden or false
 	M.current_path = M.current_path or vim.fn.getcwd()
 	M.entries = M.entries or {}
@@ -20,7 +21,11 @@ local function refresh(buf, win, entry_name)
 
 	local name = entry_name or (M.entries[old_row] and M.entries[old_row].name or nil)
 
-	local entries = fs.list_filesystem(M.current_path, M.show_hidden)
+	local entries = fs.list_filesystem(
+        M.current_path,
+        M.show_hidden,
+        M.config.path_display
+    )
 
 	if not entries then
 		return 
@@ -197,40 +202,40 @@ end
 
 
 
-function M.setup_keymaps(buf, win, prev_win)
+function M.setup_keymaps(buf, win, prev_win, keymaps)
 	local function map(lhs, func)
 		vim.keymap.set("n", lhs, func, { buffer = buf })
 	end
 
-	map("<CR>", function()
+	map(keymaps.open or "<CR>", function()
 		open_entry(buf, win, prev_win)
 	end)
 
-	map("<BS>", function()
+	map(keymaps.parent or "<BS>", function()
 		go_to_parent(buf, win)
 	end)
 
-	map("R", function()
+	map(keymaps.refresh or "R", function()
 		refresh(buf, win, nil)
 	end)
 
-	map(".", function()
+	map(keymaps.toggle_hidden or ".", function()
 		toggle_hidden(buf, win)
 	end)
 
-	map("q", function() 
+	map(keymaps.close or "q", function() 
 		close_explorer(win, prev_win)
 	end)
 
-	map("a", function()
+	map(keymaps.create_file or "a", function()
 		create_file(buf, win)
 	end)
 
-	map("A", function()
+	map(keymaps.create_directory or "A", function()
 		create_directory(buf, win)
 	end)
 
-	map("D", function()
+	map(keymaps.delete_file or "D", function()
 		delete_file(buf, win)
 	end)
 
