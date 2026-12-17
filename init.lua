@@ -8,13 +8,16 @@ vim.opt.rtp:prepend(
 )
 
 require("explorer").setup({
+    enabled = true,
     path_display = "basename",
     width = 10,
     -- position = "right",
     keymaps = {
         -- close = "x",
         -- open = "o",
+        --
     },
+    -- show_hidden = true,
 })
 
 require("explorer").open()

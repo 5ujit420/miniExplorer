@@ -1,6 +1,7 @@
 local M = {}
 
 M.config = {
+    enabled = true,
     path_display = "basename",
     width = 30,
     position = "left",
@@ -14,6 +15,7 @@ M.config = {
         create_directory = "A",
         delete_file = "D",
     },
+    show_hidden = false,
 }
 
 function M.setup(opts)
@@ -21,6 +23,10 @@ function M.setup(opts)
 
     if type(opts) ~= "table" then
         error("Options must be a table.")
+    end
+
+    if opts.enabled ~= nil and not (type(opts.enabled) == "boolean") then
+        error("Not a Boolean : " .. tostring(opts.enabled) .. ". Expected 'true' or 'false'.")
     end
 
     if not (opts.path_display == "absolute" 
@@ -52,6 +58,34 @@ function M.setup(opts)
         if type(opts.keymaps) ~= "table" then
             error("Invalid keymaps. Keymaps must be a table.")
         end
+
+        if type(opts.keymaps) == "table" then
+            valid_keymaps = {
+                open = true,
+                parent = true,
+                refresh = true,
+                toggle_hidden = true,
+                close = true,
+                create_file = true,
+                create_directory = true,
+                delete_file = true,
+            }
+            for k, v in pairs(opts.keymaps) do
+                if not valid_keymaps[k] then
+                    error("Unknown key: " .. tostring(k))
+                end
+
+                if type(v) ~= "string" then
+                    error("Invalid value: " .. k .. ". Value of keymap should be a string.")
+                elseif v == "" then
+                    error("Invalid value: " .. k .. ". Empty string not allowed.")
+                end
+            end
+        end
+    end
+
+    if opts.show_hidden ~= nil and not (type(opts.show_hidden) == "boolean") then
+        error("Not a Boolean : " .. tostring(opts.show_hidden) .. ". Expected 'true' or 'false'.")
     end
 
     M.config = vim.tbl_deep_extend("force", M.config, opts) 
@@ -61,6 +95,11 @@ local ui = require("explorer.ui")
 local nav = require("explorer.navigation")
 
 function M.open()
+
+    if not M.config.enabled then
+        return 
+    end
+
 	local buf = ui.create_buffer()
 	local prev_win = vim.api.nvim_get_current_win()	
 	local win, is_existing = ui.open_window(buf, M.config)

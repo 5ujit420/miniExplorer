@@ -7,7 +7,7 @@ local M = {}
 
 function M.init(config)
     M.config = config
-	M.show_hidden = M.show_hidden or false
+	M.show_hidden = config.show_hidden or false
 	M.current_path = M.current_path or vim.fn.getcwd()
 	M.entries = M.entries or {}
 	M.history = M.history or {}
