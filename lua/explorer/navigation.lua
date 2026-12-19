@@ -195,6 +195,43 @@ local function delete_file(buf, win)
 	end)
 end
 
+local function delete_directory(buf, win)
+	local row = vim.api.nvim_win_get_cursor(win)[1]
+
+	local entry = M.entries[row]
+	if not entry then
+		return 
+	end
+
+	if entry.is_header then
+		return 
+	end
+
+	if entry.type ~= "directory" then
+		return 
+	end
+
+	vim.ui.select({ "Yes", "No" }, {
+		prompt = "Delete this directory: ",
+	}, function(choice)
+		if not (choice == "Yes") then
+			return 
+		end
+
+		local full_path = vim.fs.joinpath(M.current_path, entry.name)
+
+		local success, err = fs.delete_directory(full_path)
+
+		if not success then 
+			vim.notify("Error: " .. tostring(err), vim.log.levels.ERROR)
+			return 
+		end
+
+		vim.notify("Directory deleted: " .. entry.name, vim.log.levels.INFO)
+
+		refresh(buf, win, nil)
+	end)
+end
 
 function M.refresh(buf, win)
 	refresh(buf, win, nil)
@@ -239,6 +276,9 @@ function M.setup_keymaps(buf, win, prev_win, keymaps)
 		delete_file(buf, win)
 	end)
 
+	map(keymaps.delete_dirctory or "<C-d>", function()
+		delete_directory(buf, win)
+	end)
 
 	local function autocmd(event, func)
 		vim.api.nvim_create_autocmd(event, {

@@ -44,6 +44,21 @@ local function sort_entries(entries)
 	)
 end
 
+local function is_safe_to_delete(path) 
+	local abs_path = vim.fs.normalize(vim.fn.fnamemodify(path, ":p"))
+	local home = vim.fs.normalize(vim.fn.expand("~"))
+	local cwd = vim.fs.normalize(vim.fn.getcwd())
+
+	if abs_path == "/" 
+	or abs_path == home 
+	or abs_path == cwd 
+	or vim.fs.relpath(abs_path, cwd) ~= nil then
+		return false;
+	end
+
+	return true;
+end
+
 function M.list_filesystem(current_path, show_hidden, path_display)
 	local entries = scan_filesystem(current_path, show_hidden)
 
@@ -92,6 +107,18 @@ end
 
 function M.delete_file(path)
 	local success, err = vim.uv.fs_unlink(path)
+
+	if not success then
+		return nil, err
+	end
+
+	return true
+end
+
+function M.delete_directory(path)
+	-- local success, err = vim.uv.fs_rmdir(path)
+	local success = false
+	is_safe_to_delete(path)
 
 	if not success then
 		return nil, err

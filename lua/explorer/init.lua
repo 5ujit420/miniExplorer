@@ -14,6 +14,7 @@ M.config = {
         create_file = "a",
         create_directory = "A",
         delete_file = "D",
+		delete_directory = "<C-d>",
     },
     show_hidden = false,
 }
